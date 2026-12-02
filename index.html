@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ProcessFlow — Gestão de Processos BPMN</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -79,7 +81,13 @@ html, body {
 }
 
 .brand { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 40px; }
-.brand-logo { display: block; max-width: 100%; height: auto; }
+/* Logos: arquivos logo-esquerda.png e logo-direita.png na raiz do repositório
+   (brancas, para o fundo escuro). Para trocar a marca, substitua os arquivos. */
+.brand-logos { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.brand-logos img, .toolbar-logos img { display: block; width: auto; object-fit: contain; flex-shrink: 0; }
+.brand-logos .logo-esquerda { height: 30px; }
+.brand-logos .logo-direita { height: 19px; }
+.logo-divisor { align-self: stretch; width: 1px; background: #333c4d; flex-shrink: 0; }
 .brand-name {
   font-family: var(--font-display);
   font-weight: 600;
@@ -233,7 +241,9 @@ html, body {
   flex-shrink: 0;
 }
 .toolbar-sep { width: 1px; height: 26px; background: #333c4d; }
-.toolbar-logo { height: 24px; width: auto; display: block; flex-shrink: 0; }
+.toolbar-logos { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.toolbar-logos .logo-esquerda { height: 24px; }
+.toolbar-logos .logo-direita { height: 15px; }
 .autosave-status {
   font-size: 11.5px;
   color: #9aa3b5;
@@ -550,10 +560,10 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
 
 @media (max-width: 860px) {
   .sidebar { width: 76px; padding: 20px 12px; }
-  .brand-name, .brand-logo, .sidebar-note { display: none; }
+  .brand-name, .brand-logos, .sidebar-note { display: none; }
   .palette { width: 140px; }
   .inspector { width: 190px; }
-  .toolbar-logo { display: none; }
+  .toolbar-logos { display: none; }
 }
 
 
@@ -568,7 +578,11 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
   <div id="dashboardView">
     <aside class="sidebar">
       <div class="brand">
-        <img src="logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'"/>
+        <div class="brand-logos">
+          <img src="logo-esquerda.png" alt="Logo institucional" class="logo-esquerda" onerror="this.style.display='none'"/>
+          <span class="logo-divisor" aria-hidden="true"></span>
+          <img src="logo-direita.png" alt="Logo institucional" class="logo-direita" onerror="this.style.display='none'"/>
+        </div>
         <span class="brand-name">ProcessFlow</span>
       </div>
       <div>
@@ -606,7 +620,11 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
   <!-- ================= EDITOR ================= -->
   <div id="editorView" class="hidden">
     <div class="toolbar">
-      <img src="logo.png" alt="Logo" class="toolbar-logo" onerror="this.style.display='none'"/>
+      <div class="toolbar-logos">
+        <img src="logo-esquerda.png" alt="Logo institucional" class="logo-esquerda" onerror="this.style.display='none'"/>
+        <span class="logo-divisor" aria-hidden="true"></span>
+        <img src="logo-direita.png" alt="Logo institucional" class="logo-direita" onerror="this.style.display='none'"/>
+      </div>
       <button class="btn btn-ghost" id="btnBack" style="color:var(--paper); border-color:#333c4d;">← Voltar</button>
       <div class="toolbar-sep"></div>
       <input type="text" id="procNameInput" placeholder="Nome do processo" />
@@ -2723,14 +2741,14 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
     });
   }
 
-  // Resolves the logo as a { dataUrl, width, height } object, or null if the
+  // Resolves one logo file as a { dataUrl, width, height } object, or null if the
   // file is missing OR the browser refuses to read its pixels (this can
   // happen when the page is opened directly via file:// instead of being
   // served over http/https — the canvas is then considered "tainted" and
   // jsPDF's addImage would throw deep inside PDF assembly). Converting to a
   // data URL up front, with a try/catch, means that failure degrades to
   // "no logo in the PDF" instead of silently breaking the download.
-  function loadLogoImage() {
+  function loadLogoImage(src) {
     return new Promise(function (resolve) {
       var img = new Image();
       img.onload = function () {
@@ -2740,7 +2758,7 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
           canvas.height = img.naturalHeight || img.height;
           var ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0);
-          // The supplied logo is white (made for the old dark header): recolor
+          // The logos are white (made for the dark sidebar and toolbar): recolor
           // every visible pixel to the dark ink tone, keeping its alpha.
           var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           var px = imgData.data;
@@ -2753,7 +2771,7 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
         }
       };
       img.onerror = function () { resolve(null); };
-      img.src = "logo.png";
+      img.src = src;
     });
   }
 
@@ -2847,6 +2865,8 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
     return { groups: groups, layout: layout };
   }
 
+  // logoInfo: [esquerda, direita], each { dataUrl, width, height } or null.
+  // The right one (FDC) is drawn smaller, keeping the proportion of the screen.
   function drawPdfHeader(pdf, layout, title, subtitle, logoInfo) {
     // Light full-width band with dark text and a dark divider line.
     pdf.setFillColor(244, 245, 240);
@@ -2867,17 +2887,27 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
       pdf.text(subtitle, layout.MARGIN, layout.HEADER_H / 2 + 15);
     }
 
-    if (logoInfo) {
+    var slots = [
+      { info: logoInfo && logoInfo[0], h: 30 },
+      { info: logoInfo && logoInfo[1], h: 19 }
+    ].filter(function (s) { return s.info; });
+    var x = layout.PAGE_W - layout.MARGIN;
+    slots.reverse().forEach(function (s, idx) {
       try {
-        var logoH = 30;
-        var logoW = logoInfo.width * (logoH / logoInfo.height);
-        var logoX = layout.PAGE_W - layout.MARGIN - logoW;
-        var logoY = (layout.HEADER_H - logoH) / 2;
-        pdf.addImage(logoInfo.dataUrl, "PNG", logoX, logoY, logoW, logoH);
+        if (idx > 0) {
+          x -= 10;
+          pdf.setDrawColor(190, 195, 185);
+          pdf.setLineWidth(1);
+          pdf.line(x, layout.HEADER_H / 2 - 14, x, layout.HEADER_H / 2 + 14);
+          x -= 10;
+        }
+        var logoW = s.info.width * (s.h / s.info.height);
+        x -= logoW;
+        pdf.addImage(s.info.dataUrl, "PNG", x, (layout.HEADER_H - s.h) / 2, logoW, s.h);
       } catch (e) {
         console.error("Could not draw logo in PDF header", e);
       }
-    }
+    });
   }
 
   function drawPdfFooter(pdf, layout, pageNum, totalPages, generatedAt) {
@@ -2991,7 +3021,7 @@ textarea.auto-grow { min-height: 38px; resize: none; overflow: hidden; }
 
   function runPdfExport(diagrams, fileName) {
     showToast("Preparando pré-visualização...");
-    var logoPromise = loadLogoImage();
+    var logoPromise = Promise.all([loadLogoImage("logo-esquerda.png"), loadLogoImage("logo-direita.png")]);
     function build() {
       Promise.all([generateExportPlan(diagrams, pdfMode), logoPromise]).then(function (results) {
         var exportPlan = results[0], logoInfo = results[1];
