@@ -1,11 +1,12 @@
 # ProcessFlow — publicar no GitHub Pages + compartilhar dados pelo Firestore
 
-Este pacote tem 4 arquivos:
+Arquivos deste pacote:
 
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | O aplicativo inteiro (dashboard + editor BPMN). É o único arquivo que precisa ser aberto. |
-| `logo.png` | A logo usada no canto superior esquerdo e no cabeçalho do PDF. |
+| `logo-esquerda.png`, `logo-direita.png` | As duas logos (Prefeitura de Nova Lima à esquerda, Fundação Dom Cabral à direita), em branco, usadas na barra lateral, na barra de ferramentas e no cabeçalho do PDF (onde são pintadas de escuro). |
+| `favicon.svg`, `favicon-32.png` | Ícone dos Painéis Gerenciais na aba do navegador, copiado do repositório `padroes` (`marca/`). |
 | `firestore.rules` | Regras de acesso do banco de dados compartilhado. |
 | `firebase.json` | Arquivo de configuração usado apenas se você for publicar as regras pelo terminal (opcional). |
 
@@ -91,7 +92,7 @@ firebase deploy --only firestore:rules
    - Nome sugerido: `processflow`
    - Marque como **Public** (o GitHub Pages gratuito exige repositório público).
    - Não marque "Add a README" (já temos um).
-3. Envie os arquivos deste pacote (`index.html`, `logo.png`, `firestore.rules`, `firebase.json`, `README.md`) para o repositório:
+3. Envie os arquivos deste pacote (`index.html`, `logo-esquerda.png`, `logo-direita.png`, `favicon.svg`, `favicon-32.png`, `firestore.rules`, `firebase.json`, `README.md`) para o repositório:
 
    **Pelo site do GitHub (mais simples):**
    - Na página do repositório, clique em **"Add file" > "Upload files"**.
@@ -100,7 +101,7 @@ firebase deploy --only firestore:rules
    **Ou pelo terminal:**
    ```bash
    git init
-   git add index.html logo.png firestore.rules firebase.json README.md
+   git add index.html logo-esquerda.png logo-direita.png favicon.svg favicon-32.png firestore.rules firebase.json README.md
    git commit -m "Primeira versão do ProcessFlow"
    git branch -M main
    git remote add origin https://github.com/SEU-USUARIO/processflow.git
@@ -132,6 +133,6 @@ firebase deploy --only firestore:rules
 ## Notas importantes
 
 - **Sem autenticação de usuários.** Qualquer pessoa com o link do site (e, portanto, com a configuração do Firebase visível no código-fonte) pode ler e escrever os processos. Isso é intencional para manter o app simples, mas significa que não é indicado para dados sensíveis — use apenas dentro de um grupo de confiança.
-- **Trocar a logo:** basta substituir o arquivo `logo.png` por outro com o mesmo nome (qualquer proporção funciona; a logo se ajusta automaticamente na barra lateral, na barra de ferramentas e no cabeçalho do PDF).
+- **Trocar as logos:** basta substituir `logo-esquerda.png` e `logo-direita.png` por outros arquivos com os mesmos nomes. Use logos brancas com fundo transparente, porque a barra lateral e a barra de ferramentas são escuras. Qualquer proporção funciona: a logo se ajusta na barra lateral, na barra de ferramentas e no cabeçalho do PDF. Se um arquivo faltar, o espaço dele some e o app continua funcionando.
 - **Sem Firestore configurado:** o app continua funcionando 100% localmente (por navegador), incluindo os dois processos de exemplo pré-carregados na primeira vez que é aberto.
 - **Custos:** o Firestore tem uma camada gratuita generosa (milhares de leituras/escrituras por dia) — para um grupo pequeno de trabalho, dificilmente vai gerar custo.
